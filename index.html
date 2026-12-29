@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e141c" />
+  <meta name="description" content="Editor, afinador y academia gratuita para bajo eléctrico." />
+  <title>BassTab Studio</title>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">B</div><div><h1>BassTab Studio</h1><p>Estudia. Escucha. Toca.</p></div></div>
+      <span class="version">PREVIEW 0.3</span>
+    </header>
+
+    <main>
+      <section class="hero card">
+        <div><div class="eyebrow">TU TALLER DE BAJO</div><h2>Aprende a tocar. Crea. Improvisa.</h2><p class="muted">Tablaturas, afinador, vista 3D y clases por género.</p></div>
+        <div class="hero-icon">♫</div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><div><span class="step">01</span><h2>Tu instrumento</h2></div><span class="muted tiny">Configura el diapasón</span></div>
+        <div class="control-grid">
+          <label>Mi bajo real · cuerdas<select id="stringCount"><option value="4">4 cuerdas</option><option value="5" selected>5 cuerdas</option><option value="6">6 cuerdas</option></select></label>
+          <label>Instrumento<select id="instrumentType"><option value="electric">Bajo eléctrico</option><option value="acoustic">Bajo acústico</option><option value="bajoloche">Bajoloche</option><option value="fretless">Bajo fretless</option></select></label>
+          <label>Estilo visual<select id="bassStyle"><option value="jazz">Jazz Bass · inspirado</option><option value="precision">Precision Bass · inspirado</option><option value="modern">Moderno · doble cutaway</option><option value="stingray">Moderno · golpeador redondo</option><option value="trbx">Moderno · Yamaha TRBX inspirado</option><option value="singlecut">Singlecut · inspirado</option></select></label>
+          <label>Tablatura que quiero crear<select id="tabStringCount"><option value="4">Para bajo de 4 cuerdas</option><option value="5" selected>Para bajo de 5 cuerdas</option><option value="6">Para bajo de 6 cuerdas</option></select></label>
+          <label>Afinación de la TAB<select id="tuning"><option value="standard">Estándar</option><option value="half">Medio tono abajo</option><option value="whole">Un tono abajo</option><option value="dropd">Drop D (4 cuerdas)</option></select></label>
+          <label>Trastes del modelo<select id="fretRange"><option value="24" selected>24 trastes</option><option value="22">22 trastes</option><option value="20">20 trastes</option></select></label>
+        </div>
+        <p class="muted tiny" id="tuningInfo">Mi bajo: B · E · A · D · G. TAB de salida: B · E · A · D · G.</p>
+        <div class="row wrap"><button class="subtle-btn" id="handedness">Mano dominante: derecha</button><button class="subtle-btn" id="flipCamera">Girar vista</button></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><div><span class="step">02</span><h2>Visualización 3D</h2></div><span class="muted tiny">Cámara que sigue las pisadas</span></div>
+        <div class="mode-switch" role="group" aria-label="Modo de visualización">
+          <button data-mode="tab" class="mode active">Solo TAB</button>
+          <button data-mode="neck" class="mode">Diapasón 3D</button>
+          <button data-mode="full" class="mode">Bajo completo</button>
+        </div>
+        <div class="scene-wrap" id="sceneWrap">
+          <canvas id="bassCanvas" aria-label="Visualización 3D del bajo"></canvas>
+          <div class="scene-hud"><span id="sceneLabel">Vista 3D del diapasón</span><span>Arrastra para girar · pellizca para zoom</span></div>
+          <div class="scene-fallback" id="sceneFallback" hidden>Este dispositivo no pudo iniciar la vista 3D. Puedes usar la tablatura en 2D.</div>
+        </div>
+        <div class="row wrap toggles">
+          <label class="check"><input type="checkbox" id="showFretting" checked> Punto de pisada</label>
+          <label class="check"><input type="checkbox" id="showPlucking"> Punto de pulsación</label>
+          <label class="check"><input type="checkbox" id="showFingerNumbers" checked> Número de dedo asignado</label>
+          <label class="check"><input type="checkbox" id="autoFollow" checked> Cámara sigue la nota</label>
+          <label class="check"><input type="checkbox" id="showTab" checked> Mostrar tablatura</label>
+        </div>
+        <p class="tiny muted">En esta versión no aparecen manos artificiales. Verás puntos de pisada exactos. El número de dedo solo aparece cuando tú lo asignas; no inventamos digitaciones.</p>
+      </section>
+
+      <section class="card" id="tabCard">
+        <div class="section-head"><div><span class="step">03</span><h2>Editor de tablatura</h2></div><span class="muted tiny">Toca una celda para seleccionarla</span></div>
+        <div class="control-grid compact">
+          <label>Traste<input id="fretInput" type="number" min="0" max="24" value="0"></label>
+          <label>Técnica<select id="technique"><option value="">Normal</option><option value="h">Hammer-on (h)</option><option value="p">Pull-off (p)</option><option value="s">Slide (s)</option><option value="b">Bend (b)</option><option value="v">Vibrato (~)</option><option value="S">Slap (S)</option><option value="P">Pop (P)</option><option value="x">Nota muerta (x)</option><option value="ch">Chicoteo (CH)</option><option value="t">Tapping (T)</option><option value="harm">Armónico (H)</option></select></label>
+          <label>Dedo (opcional)<select id="finger"><option value="">Sin asignar</option><option value="1">1 · Índice</option><option value="2">2 · Medio</option><option value="3">3 · Anular</option><option value="4">4 · Meñique</option></select></label>
+          <label>Tempo BPM<input id="bpm" type="number" min="40" max="240" value="120"></label>
+          <label>Compás<select id="meter"><option>4/4</option><option>3/4</option><option>6/8</option><option>2/4</option><option>5/4</option><option>7/8</option></select></label>
+        </div>
+        <div class="row wrap"><button class="subtle-btn" id="prevBar">◀ Compás</button><span class="muted tiny" id="barInfo">Compás 1 de 1</span><button class="subtle-btn" id="nextBar">Compás ▶</button></div>
+        <div class="row wrap"><span class="muted tiny" id="cellInfo">Selecciona una posición en la tablatura.</span><button class="primary-btn" id="putNote">Poner nota</button><button class="subtle-btn" id="deleteNote">Borrar nota</button></div>
+        <div class="tab-scroll"><div id="tabGrid"></div></div>
+        <div class="row wrap"><button class="subtle-btn" id="addBar">＋ Compás</button><button class="subtle-btn" id="undo">Deshacer</button><button class="subtle-btn" id="exportTxt">Exportar TXT</button><button class="subtle-btn" id="exportProject">Guardar proyecto JSON</button><label class="subtle-btn import-btn">Abrir proyecto<input type="file" id="importProject" accept="application/json,.json"></label></div>
+        <p class="tiny muted">Las notas dudosas del análisis se marcan con ! para que puedas revisarlas. Los cambios se guardan también en este dispositivo.</p>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><div><span class="step">04</span><h2>Afinador cromático</h2></div><span class="badge">4 · 5 · 6 cuerdas</span></div>
+        <p class="muted">Concede permiso al micrófono solo cuando pulses Iniciar. El audio se analiza en el propio dispositivo y no se envía a un servidor.</p>
+        <div class="control-grid compact">
+          <label>Cuerda que voy a afinar<select id="tunerString"><option value="all">Cromático · cualquier nota</option></select></label>
+          <label>Afinación de referencia<select id="tunerPreset"><option value="standard">Estándar</option><option value="half">Medio tono abajo</option><option value="whole">Un tono abajo</option><option value="dropd">Drop D · 4 cuerdas</option></select></label>
+        </div>
+        <div class="tuner-readout"><div><span class="tiny muted">NOTA DETECTADA</span><strong id="tunerNote">—</strong><span class="tiny muted" id="tunerHz">Esperando micrófono</span></div><div><span class="tiny muted">AFINACIÓN</span><strong id="tunerCents">—</strong><span class="tiny muted" id="tunerTarget">Selecciona una cuerda</span></div></div>
+        <div class="tuner-meter"><div class="meter-center"></div><div id="tunerNeedle" class="tuner-needle"></div><div class="meter-labels"><span>♭ Grave</span><span>En tono</span><span>♯ Aguda</span></div></div>
+        <p class="tiny muted" id="tunerStatus">Listo para afinar. Toca una cuerda al aire cerca del micrófono.</p>
+        <div class="row wrap"><button class="primary-btn" id="startTuner">Iniciar afinador</button><button class="subtle-btn" id="stopTuner" disabled>Detener</button></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><div><span class="step">05</span><h2>Canción y reproducción</h2></div></div>
+        <label class="upload">＋ Seleccionar audio del teléfono<input type="file" id="audioFile" accept="audio/*"></label>
+        <p id="audioName" class="muted tiny">No has seleccionado un archivo.</p>
+        <audio id="audioPlayer" controls></audio>
+        <div class="row wrap"><label class="sound-choice">Escuchar<select id="soundMode"><option value="original">Canción original</option><option value="synth">Bajo sintetizado de mi TAB</option></select></label><label class="sound-choice">Velocidad<select id="audioSpeed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option></select></label><button class="primary-btn" id="playTab">▶ Reproducir TAB</button><button class="subtle-btn" id="stopTab">■ Detener</button></div>
+        <div class="row wrap"><button class="subtle-btn" id="metronome">▶ Metrónomo</button><button class="subtle-btn" id="tapTempo">Marcar tempo con toque</button><span class="tiny muted" id="metronomeStatus">120 BPM</span></div>
+        <p class="tiny muted">Puedes escuchar la canción original o practicar la línea sintetizada. La sincronización automática entre ambas pistas sigue en desarrollo.</p>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><div><span class="step">06</span><h2>Detector de notas</h2></div><span class="badge pending">Experimental</span></div>
+        <p class="muted">Analiza un fragmento corto del audio local y crea un borrador monofónico. Está pensado para detectar una línea grave relativamente aislada; en una mezcla con muchos instrumentos puede equivocarse.</p>
+        <div class="control-grid compact">
+          <label>Inicio del fragmento · segundos<input id="analysisStart" type="number" min="0" step="0.5" value="0"></label>
+          <label>Duración · segundos<select id="analysisDuration"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+        </div>
+        <div class="row wrap"><button class="primary-btn" id="analyzeAudio">Crear borrador de TAB</button><span class="tiny muted" id="analysisProgress">No se ha analizado audio.</span></div>
+        <div id="analysisResult" class="analysis-result" aria-live="polite">Las notas con baja confianza se marcarán con !. Las predicciones muy dudosas no se insertarán.</div>
+        <div class="note">Este prototipo usa seguimiento de tono YIN ligero, no un modelo de transcripción neuronal completo. La integración de Basic Pitch se evaluará después de separar el bajo y probar su velocidad/memoria en Android.</div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><div><span class="step">07</span><h2>Maestro de géneros</h2></div><span class="muted tiny">Aprende a crear líneas de bajo</span></div>
+        <div class="control-grid compact"><label>Género<select id="genreSelect"></select></label><label>Tonalidad de ejemplo<select id="genreRoot"><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>A</option><option>B</option></select></label></div>
+        <div class="genre-panel"><div class="lesson-level" id="genreFamily">ESTILO MUSICAL</div><h3 id="genreTitle">Cumbia</h3><p id="genreIntro" class="muted"></p><div class="genre-rule"><strong>Cómo construir una línea</strong><p id="genreBuild"></p></div><div class="genre-rule"><strong>Ritmo y recursos</strong><p id="genreRhythm"></p></div><div class="genre-rule"><strong>Ejercicio recomendado</strong><p id="genreExercise"></p></div></div>
+        <button class="primary-btn" id="makeGenreLine">Crear compás de ejemplo en mi TAB</button>
+        <p class="tiny muted">Los patrones son puntos de partida educativos, no reglas absolutas: cada canción, región y arreglista puede usar variaciones.</p>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><div><span class="step">08</span><h2>Escalas y posiciones</h2></div><span class="muted tiny">Adaptadas a 4, 5 y 6 cuerdas</span></div>
+        <div class="control-grid compact"><label>Nota raíz<select id="scaleRoot"><option>C</option><option>C#</option><option>D</option><option>D#</option><option>E</option><option>F</option><option>F#</option><option>G</option><option>G#</option><option>A</option><option>A#</option><option>B</option></select></label><label>Escala<select id="scaleType"><option value="major">Mayor</option><option value="minor">Menor natural</option><option value="pmajor">Pentatónica mayor</option><option value="pminor">Pentatónica menor</option><option value="blues">Blues</option><option value="dorian">Dórica</option><option value="mixolydian">Mixolidia</option><option value="harmonic">Menor armónica</option></select></label></div>
+        <div class="scale-panel"><strong id="scaleTitle">C · Escala mayor</strong><p class="muted" id="scaleFormula"></p><div id="scaleNotes" class="scale-notes"></div><p class="tiny muted" id="scalePositions"></p></div>
+        <button class="subtle-btn" id="makeScaleLine">Crear ejercicio de escala en la TAB</button>
+        <p class="tiny muted">Las fórmulas musicales no cambian por tener más cuerdas: lo que cambia es el registro, las posiciones disponibles y la digitación.</p>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><div><span class="step">09</span><h2>BassTab Academy</h2></div><span class="badge">Ruta profesional</span></div>
+        <div class="lesson-list">
+          <article class="lesson"><div class="lesson-level">01 · INICIO</div><h3>Instrumento y técnica básica</h3><p>Partes, postura, afinación, cuerdas al aire, pulsación alternada y cuidado del instrumento.</p></article>
+          <article class="lesson"><div class="lesson-level">02 · FUNDAMENTOS</div><h3>Ritmo y lectura</h3><p>Compases, subdivisiones, silencios, lectura de TAB, metrónomo y tocar a tiempo.</p></article>
+          <article class="lesson"><div class="lesson-level">03 · BÁSICO</div><h3>Diapasón y armonía</h3><p>Notas, intervalos, tonos, semitonos, escalas mayores/menores, pentatónicas y arpegios.</p></article>
+          <article class="lesson"><div class="lesson-level">04 · INTERMEDIO</div><h3>Control de las dos manos</h3><p>Hammer-on, pull-off, slides, bends, vibrato, ghost notes, slap, pop, tapping y chicoteo.</p></article>
+          <article class="lesson"><div class="lesson-level">05 · INTERMEDIO</div><h3>Estilos y acompañamiento</h3><p>Cumbia, regional mexicano, salsa, reggae, funk, rock, pop, jazz, metal, música electrónica y más.</p></article>
+          <article class="lesson"><div class="lesson-level">06 · AVANZADO</div><h3>Improvisación y oído</h3><p>Notas del acorde, conducción de voces, fills, fraseo, transcripción auditiva y creación de líneas.</p></article>
+          <article class="lesson"><div class="lesson-level">07 · PROFESIONAL</div><h3>Interpretación y repertorio</h3><p>Consistencia con metrónomo, dinámica, articulación, lectura a primera vista, tocar con banda y preparar repertorio.</p></article>
+        </div>
+        <div class="note">Cada lección completa deberá incluir explicación, demostración lenta, animación 3D cuando sea fiable, práctica guiada, metrónomo, repetición y evaluación. Esta versión contiene la estructura inicial, no todos los cursos terminados.</div>
+      </section>
+    </main>
+    <footer>BassTab Studio · Proyecto gratuito en desarrollo · Los modelos visuales son genéricos y no están afiliados a fabricantes.</footer>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
